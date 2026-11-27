@@ -90,6 +90,7 @@
       table.cc td.msnv{ font-size:9.5px; white-space:nowrap; }
       /* canh giữa chữ trong MỌI ô hàng tiêu đề (kể cả Họ và tên / Chức danh / Bộ phận) */
       table.cc thead th.c-name, table.cc thead th.c-title, table.cc thead th.c-dept{ text-align:center; }
+      table.cc thead th[rowspan="2"]{ vertical-align:middle; text-align:center; }
       /* ngày lễ: tiêu đề đỏ trên nền nhạt, ô ngày ở tab chấm công hiện chữ "Lễ" đỏ in đậm */
       table.cc thead th.hol{ background:#fdeeda; color:#c0392b; font-weight:800; }
       table.cc thead .dow-row th.hol{ background:#f7e3c2; color:#c0392b; font-weight:700; }
@@ -523,15 +524,14 @@
         '<div class="sign-col"><div class="sign-date">' + esc(todayLine()) + '</div><div class="role">Người lập</div><div class="hint">(Ký, ghi rõ họ tên)</div><div class="sign-space"></div><div class="sign-line"></div></div>' +
         "</div>";
     }
+    /* Số cột ngày thực tế: tháng 2 có 28/29 ngày, tháng 4/6/9/11 có 30 ngày. */
     function dowHeaderRow(){
-      var dim = daysInMonth(state.year, state.month), h = '<tr class="dow-row"><th colspan="' + (hideDeptCol() ? 4 : 5) + '"></th>';
-      for (var d = 1; d <= 31; d++){
-        if (d > dim) h += "<th></th>";
-        else {
-          h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' + esc(isHoliday(state.year, state.month, d) ? "Lễ" : DOW[new Date(state.year, state.month - 1, d).getDay()]) + "</th>";
-        }
+      var dim = daysInMonth(state.year, state.month), h = '<tr class="dow-row">';
+      for (var d = 1; d <= dim; d++){
+        h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' +
+          esc(isHoliday(state.year, state.month, d) ? "Lễ" : DOW[new Date(state.year, state.month - 1, d).getDay()]) + '</th>';
       }
-      return h;
+      return h + '</tr>';
     }
     function statHTML(k, v, gold){
       return '<div class="stat' + (gold ? " gold" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>";
@@ -579,18 +579,19 @@
 
       var cols = state.ccCols || { title: 10, dept: 7 };
       var hideDept = hideDeptCol();
+      var dim = daysInMonth(state.year, state.month);
       var h = '<div class="sheet-scroll" role="region" aria-label="Bảng chấm công có thể cuộn ngang" tabindex="0"><div class="sheet" id="sheetCC">' + entityHeaderHTML("cc");
-      h += '<table class="cc"><thead><tr><th>TT</th><th>MSNV</th><th class="c-name">HỌ VÀ TÊN</th><th class="c-title">Chức danh</th>' + (hideDept ? "" : '<th class="c-dept">Bộ phận</th>');
+      h += '<table class="cc"><thead><tr><th rowspan="2">TT</th><th rowspan="2">MSNV</th><th rowspan="2" class="c-name">HỌ VÀ TÊN</th><th rowspan="2" class="c-title">Chức danh</th>' + (hideDept ? "" : '<th rowspan="2" class="c-dept">Bộ phận</th>');
       var d;
-      for (d = 1; d <= 31; d++) h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' + String(d).padStart(2, "0") + "</th>";
-      CC_SUM.forEach(function(c){ h += "<th>" + esc(c.label) + "</th>"; });
-      h += "</tr>" + dowHeaderRow() + '<th colspan="' + CC_SUM.length + '"></th></tr></thead><tbody>';
+      for (d = 1; d <= dim; d++) h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' + String(d).padStart(2, "0") + "</th>";
+      CC_SUM.forEach(function(c){ h += '<th rowspan="2">' + esc(c.label) + "</th>"; });
+      h += "</tr>" + dowHeaderRow() + '</thead><tbody>';
 
       var totals = CC_SUM.map(function(){ return 0; });
       rows.forEach(function(v, i){
         h += "<tr><td>" + (i + 1) + '</td><td class="msnv">' + esc(trim(v[5])) + '</td><td class="c-name">' + esc(trim(v[6])) +
           '</td><td class="c-title">' + esc(titleOf(trim(v[5]), trim(v[cols.title]))) + "</td>" + (hideDept ? "" : '<td class="c-dept">' + esc(trim(v[cols.dept])) + "</td>");
-        for (d = 1; d <= 31; d++){
+        for (d = 1; d <= dim; d++){
           var sun = isSundayOrHoliday(state.year, state.month, d);
           if (isHoliday(state.year, state.month, d)) h += '<td class="day hol-txt' + (sun ? " sun" : "") + '">LE</td>';
           else h += '<td class="day' + (sun ? " sun" : "") + '">' + esc(trim(v[11 + d])) + "</td>";
@@ -603,7 +604,7 @@
         h += "</tr>";
       });
       h += '<tr class="total"><td colspan="' + (hideDept ? 4 : 5) + '">TỔNG CỘNG</td>';
-      for (d = 1; d <= 31; d++) h += "<td></td>";
+      for (d = 1; d <= dim; d++) h += "<td></td>";
       totals.forEach(function(t){ h += "<td>" + fmtNum(t) + "</td>"; });
       h += "</tr></tbody></table>" + signatureHTML() + "</div></div>";
       body.innerHTML = h;
@@ -657,18 +658,19 @@
         statHTML("Tổng cơm tăng ca", fmtNum(totCom));
 
       var hideDeptOT = hideDeptCol();
+      var dim = daysInMonth(state.year, state.month);
       var h = '<div class="sheet-scroll" role="region" aria-label="Bảng tăng ca có thể cuộn ngang" tabindex="0"><div class="sheet" id="sheetOT">' + entityHeaderHTML("ot");
-      h += '<table class="cc"><thead><tr><th>TT</th><th>MSNV</th><th class="c-name">HỌ VÀ TÊN</th><th class="c-title">Chức danh</th>' + (hideDeptOT ? "" : '<th class="c-dept">Bộ phận</th>');
+      h += '<table class="cc"><thead><tr><th rowspan="2">TT</th><th rowspan="2">MSNV</th><th rowspan="2" class="c-name">HỌ VÀ TÊN</th><th rowspan="2" class="c-title">Chức danh</th>' + (hideDeptOT ? "" : '<th rowspan="2" class="c-dept">Bộ phận</th>');
       var d;
-      for (d = 1; d <= 31; d++) h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' + String(d).padStart(2, "0") + "</th>";
-      OT_SUM.forEach(function(c){ h += "<th>" + esc(c.label) + "</th>"; });
-      h += "</tr>" + dowHeaderRow() + '<th colspan="' + OT_SUM.length + '"></th></tr></thead><tbody>';
+      for (d = 1; d <= dim; d++) h += '<th class="' + dayHeadClass(state.year, state.month, d) + '">' + String(d).padStart(2, "0") + "</th>";
+      OT_SUM.forEach(function(c){ h += '<th rowspan="2">' + esc(c.label) + "</th>"; });
+      h += "</tr>" + dowHeaderRow() + '</thead><tbody>';
 
       var totals = OT_SUM.map(function(){ return 0; });
       rows.forEach(function(v, i){
         h += "<tr><td>" + (i + 1) + '</td><td class="msnv">' + esc(trim(v[4])) + '</td><td class="c-name">' + esc(trim(v[5])) +
           '</td><td class="c-title">' + esc(titleOf(trim(v[4]), trim(v[8]))) + "</td>" + (hideDeptOT ? "" : '<td class="c-dept">' + esc(trim(v[6])) + "</td>");
-        for (d = 1; d <= 31; d++){
+        for (d = 1; d <= dim; d++){
           var sun = isSundayOrHoliday(state.year, state.month, d);
           var raw = trim(v[10 + d]);
           h += '<td class="day' + (sun ? " sun" : "") + '">' + esc(raw === "" ? "" : raw) + "</td>";
@@ -681,7 +683,7 @@
         h += "</tr>";
       });
       h += '<tr class="total"><td colspan="' + (hideDeptOT ? 4 : 5) + '">TỔNG CỘNG</td>';
-      for (d = 1; d <= 31; d++) h += "<td></td>";
+      for (d = 1; d <= dim; d++) h += "<td></td>";
       totals.forEach(function(t){ h += "<td>" + fmtNum(t) + "</td>"; });
       h += "</tr></tbody></table>" + signatureHTML() + "</div></div>";
       body.innerHTML = h;
@@ -723,6 +725,7 @@
       var rows = isCC ? ccFiltered() : otFiltered();
       var SUM = isCC ? CC_SUM : OT_SUM;
       var hideDept = hideDeptCol();
+      var dim = daysInMonth(state.year, state.month);
       var NFIX = hideDept ? 4 : 5;   /* số cột cố định đầu bảng (bỏ cột Bộ phận -> 4), cũng là chỉ số 0-based của cột ngày 01 */
       var e = state.entities[state.entityKey] || {};
       var aoa = [];
@@ -731,12 +734,12 @@
       aoa.push([(isCC ? "BẢNG CHẤM CÔNG" : "BẢNG CHẤM CÔNG TĂNG CA") + " THÁNG " + state.month + " NĂM " + state.year]);
       var head = ["TT", "MSNV", "HỌ VÀ TÊN", "Chức danh"], d;
       if (!hideDept) head.push("Bộ phận");
-      for (d = 1; d <= 31; d++) head.push(String(d).padStart(2, "0"));
+      for (d = 1; d <= dim; d++) head.push(String(d).padStart(2, "0"));
       SUM.forEach(function(c){ head.push(c.label); });
       aoa.push(head);
       var dow = [];
       for (var fi = 0; fi < NFIX; fi++) dow.push("");
-      for (d = 1; d <= 31; d++) dow.push(d <= daysInMonth(state.year, state.month) ? (isHoliday(state.year, state.month, d) ? "Lễ" : DOW[new Date(state.year, state.month - 1, d).getDay()].replace(" ", "\n")) : "");
+      for (d = 1; d <= dim; d++) dow.push(isHoliday(state.year, state.month, d) ? "Lễ" : DOW[new Date(state.year, state.month - 1, d).getDay()].replace(" ", "\n"));
       SUM.forEach(function(){ dow.push(""); });
       aoa.push(dow);
       var cols = state.ccCols || { title: 10, dept: 7 };
@@ -745,7 +748,7 @@
         var r = [i + 1, isCC ? trim(v[5]) : trim(v[4]), isCC ? trim(v[6]) : trim(v[5]),
                  isCC ? titleOf(trim(v[5]), trim(v[cols.title])) : titleOf(trim(v[4]), trim(v[8]))];
         if (!hideDept) r.push(isCC ? trim(v[cols.dept]) : trim(v[6]));
-        for (d = 1; d <= 31; d++) r.push(isCC ? (isHoliday(state.year, state.month, d) ? "LE" : trim(v[11 + d])) : trim(v[10 + d]));
+        for (d = 1; d <= dim; d++) r.push(isCC ? (isHoliday(state.year, state.month, d) ? "LE" : trim(v[11 + d])) : trim(v[10 + d]));
         SUM.forEach(function(c, ci){
           var raw = trim(v[c.idx]);
           var n = parseNum(raw);
@@ -756,7 +759,7 @@
       });
       var tr = ["", "", "TỔNG CỘNG", ""];
       if (!hideDept) tr.push("");
-      for (d = 1; d <= 31; d++) tr.push("");
+      for (d = 1; d <= dim; d++) tr.push("");
       totals.forEach(function(t){ tr.push(t); });
       aoa.push(tr);
       /* ---- khối chữ ký trong Excel đúng file mẫu Cờ Đỏ T1/2026: trái "PHÊ DUYỆT" gộp D:U,
@@ -770,7 +773,7 @@
       /* ĐỘ RỘNG CỘT CỐ ĐỊNH đúng file mẫu (không tự co/dãn nữa): TT=4, MSNV=11, Họ và tên=24,
          Chức danh/Bộ phận=18, ngày 01–31=4.25, các cột tổng=10.5 — dùng cho mọi tháng/pháp nhân,
          kể cả khi ẩn cột Bộ phận (các cột còn lại giữ nguyên độ rộng). */
-      function colW(i){ return i === 0 ? 4 : i === 1 ? 11 : i === 2 ? 24 : i < NFIX ? 18 : (i >= NFIX && i < NFIX + 31) ? 4.25 : 10.5; }
+      function colW(i){ return i === 0 ? 4 : i === 1 ? 11 : i === 2 ? 24 : i < NFIX ? 18 : (i >= NFIX && i < NFIX + dim) ? 4.25 : 10.5; }
       var HEAD_R = 3, DOW_R = 4, DATA0 = 5;
       var totalR = DATA0 + rows.length;
       var sigDateR = totalR + 2, sigRoleR = totalR + 3, sigHintR = totalR + 4, sigNameR = totalR + 8;
@@ -807,13 +810,13 @@
       ws.mergeCells(2, 1, 2, NCOL);
       ws.mergeCells(3, 1, 3, NCOL);
       /* Gộp dọc 2 hàng tiêu đề đúng mẫu A An Oryza: các cột thông tin nhân sự
-         và toàn bộ cột tổng hợp; riêng 31 cột ngày giữ hai hàng Ngày / Thứ.
+         và toàn bộ cột tổng hợp; riêng các cột ngày giữ hai hàng Ngày / Thứ.
          NFIX tự thay đổi theo pháp nhân có/không có cột Bộ phận;
          SUM.length tương ứng bảng chấm công hoặc bảng tăng ca. */
       for (var fixedCol = 1; fixedCol <= NFIX; fixedCol++){
         ws.mergeCells(HEAD_R + 1, fixedCol, DOW_R + 1, fixedCol);
       }
-      for (var sumCol = NFIX + 31 + 1; sumCol <= NCOL; sumCol++){
+      for (var sumCol = NFIX + dim + 1; sumCol <= NCOL; sumCol++){
         ws.mergeCells(HEAD_R + 1, sumCol, DOW_R + 1, sumCol);
       }
       [sigRoleR, sigHintR, sigNameR].forEach(function(sr){
@@ -865,19 +868,19 @@
       setSt(2, 0, { font: FONT({ size: 14, bold: true }), alignment: { horizontal: "center", vertical: "middle" } });
       var ci2, rj;
       for (ci2 = 0; ci2 < NCOL; ci2++){
-        var sunH = ci2 >= NFIX && ci2 < NFIX + 31 && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
-        var holH = ci2 >= NFIX && ci2 < NFIX + 31 && isHoliday(state.year, state.month, ci2 - NFIX + 1);
+        var sunH = ci2 >= NFIX && ci2 < NFIX + dim && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
+        var holH = ci2 >= NFIX && ci2 < NFIX + dim && isHoliday(state.year, state.month, ci2 - NFIX + 1);
         setSt(HEAD_R, ci2, { font: FONT({ size: 9, bold: true, color: holH ? "C0392B" : undefined }), fill: FILL(sunH ? "FFFDE7" : "D9EAD3"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
         setSt(DOW_R, ci2, { font: FONT({ size: 8, bold: !!holH, color: holH ? "C0392B" : undefined }), fill: FILL(sunH ? "FFFDE7" : "E2EFDA"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
       }
       for (rj = 0; rj < rows.length; rj++){
         var rr = DATA0 + rj, zebra = (rj % 2 === 1);
         for (ci2 = 0; ci2 < NCOL; ci2++){
-          var sunB = ci2 >= NFIX && ci2 < NFIX + 31 && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
+          var sunB = ci2 >= NFIX && ci2 < NFIX + dim && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
           var fillB = sunB ? "FFFDE7" : (zebra ? "F7FAF7" : "FFFFFF");
-          var isText = (ci2 >= 2 && ci2 < NFIX), isSum = ci2 >= NFIX + 31;
-          var holB = isCC && ci2 >= NFIX && ci2 < NFIX + 31 && isHoliday(state.year, state.month, ci2 - NFIX + 1);
-          var isDay = ci2 >= NFIX && ci2 < NFIX + 31;
+          var isText = (ci2 >= 2 && ci2 < NFIX), isSum = ci2 >= NFIX + dim;
+          var holB = isCC && ci2 >= NFIX && ci2 < NFIX + dim && isHoliday(state.year, state.month, ci2 - NFIX + 1);
+          var isDay = ci2 >= NFIX && ci2 < NFIX + dim;
           setSt(rr, ci2, { font: FONT({ size: 9, bold: holB ? true : !!isSum, color: holB ? "C0392B" : undefined }), fill: FILL(fillB), alignment: { horizontal: isText ? "left" : "center", vertical: "middle", wrapText: isText }, border: borderAll });
         }
       }
@@ -1046,9 +1049,9 @@
         });
         var sumTotal = sumWidths.reduce(function(a,b){return a+b;},0);
         var minDayWidth=10.5;
-        /* Ưu tiên đủ chỗ cho 31 ngày, co nhẹ thông tin nhân sự nếu nhiều cột tổng. */
-        if (printableTableWidth - fixedWidth - sumTotal < 31*minDayWidth){
-          var shortfall = 31*minDayWidth-(printableTableWidth-fixedWidth-sumTotal);
+        /* Ưu tiên đủ chỗ cho số ngày thực tế của tháng, co nhẹ thông tin nhân sự nếu nhiều cột tổng. */
+        if (printableTableWidth - fixedWidth - sumTotal < nday*minDayWidth){
+          var shortfall = nday*minDayWidth-(printableTableWidth-fixedWidth-sumTotal);
           var reductions=[0,0,13,10,9];
           for(var red=0;red<fixedWidths.length && shortfall>0;red++){
             var delta=Math.min(shortfall,reductions[red]||0);
@@ -1056,17 +1059,16 @@
           }
           fixedWidth=fixedWidths.reduce(function(a,b){return a+b;},0);
         }
-        var dayWidth = (printableTableWidth - fixedWidth - sumTotal)/31;
+        var dayWidth = (printableTableWidth - fixedWidth - sumTotal)/nday;
         var widths = fixedWidths.slice();
-        for (var d=1;d<=31;d++) widths.push(dayWidth);
+        for (var d=1;d<=nday;d++) widths.push(dayWidth);
         sumWidths.forEach(function(w){ widths.push(w); });
         var nc = widths.length;
         var headings = ["TT", "MSNV", "HỌ VÀ TÊN", "Chức danh"];
         if (!hideDept) headings.push("Bộ phận");
-        for (d=1;d<=31;d++) headings.push(String(d).padStart(2,"0"));
+        for (d=1;d<=nday;d++) headings.push(String(d).padStart(2,"0"));
         visibleSUM.forEach(function(s){ headings.push(sumPdfLabel(s.label)); });
-        /* Hàng đầu: nhóm thông tin nhân sự và nhóm tổng kết gộp dọc 2 hàng;
-           chỉ riêng ngày 01-31 giữ hàng thứ trong tuần bên dưới. */
+        /* Nhóm thông tin nhân sự và tổng kết gộp dọc hai hàng; cột ngày giữ hàng thứ bên dưới. */
         /* V8: căn giữa cả ngang lẫn dọc trong vùng tiêu đề thực tế.
            Các ô cố định/tổng hợp gộp qua 2 hàng (36 + 14 pt);
            cột ngày chỉ chiếm hàng đầu 36 pt. pdfMake có thể không tự
@@ -1074,9 +1076,9 @@
         var pdfHeadRowHeight = 36, pdfDowRowHeight = 14;
         var HEAD = headings.map(function(t,i){
           var dayIndex = i - fixedN + 1;
-          var isDay = dayIndex>=1 && dayIndex<=31;
+          var isDay = dayIndex>=1 && dayIndex<=nday;
           var sunday = isDay && dayIndex<=nday && isSundayOrHoliday(state.year,state.month,dayIndex);
-          var mealOrPay = !isDay && i >= fixedN+31 && /NGÀY CÔNG TÍNH (CƠM|LƯƠNG)/.test(t.replace(/\n/g," "));
+          var mealOrPay = !isDay && i >= fixedN+nday && /NGÀY CÔNG TÍNH (CƠM|LƯƠNG)/.test(t.replace(/\n/g," "));
           var fs = isDay ? 5.8 : (mealOrPay ? 6.0 : (i<fixedN ? 7.2 : (sumWidths[i-fixedN-31]<23 ? 5.8 : 6.2)));
           var lh = mealOrPay ? 1.24 : 1.08;
           var lineCount = String(t).split("\n").length;
@@ -1091,7 +1093,7 @@
         });
         var dow = [];
         for(var k=0;k<fixedN;k++) dow.push({}); // placeholder cho ô gộp dọc
-        for(d=1;d<=31;d++){
+        for(d=1;d<=nday;d++){
           var holiday = d<=nday && isHoliday(state.year,state.month,d);
           var dowN = d<=nday ? new Date(state.year,state.month-1,d).getDay() : -1;
           var txt = holiday ? "Lễ" : (["CN","T2","T3","T4","T5","T6","T7"][dowN] || "");
@@ -1110,7 +1112,7 @@
              Nội dung dài ở họ tên/chức danh/bộ phận được giữ nguyên trong ô. */
           var out = values.map(function(t,i){return {text:t,fontSize:i===2?7.0:(i===1?6.4:6.5),
             noWrap:i===1,alignment:i>=2?"left":"center",valign:"middle",margin:[0,1.7,0,1.7]};});
-          for (var dt=1;dt<=31;dt++){
+          for (var dt=1;dt<=nday;dt++){
             var isH = dt<=nday && isHoliday(state.year,state.month,dt);
             var sun = dt<=nday && isSundayOrHoliday(state.year,state.month,dt);
             var dayText=isCC && isH ? "LE" : (dt<=nday ? trim(v[isCC?11+dt:10+dt]):"");
@@ -1128,7 +1130,7 @@
         });
         var totalLine=[{text:"TỔNG CỘNG",colSpan:fixedN,bold:true,alignment:"center",fillColor:"#ECECEC",margin:[0,3,0,3]}];
         for(var f=1;f<fixedN;f++) totalLine.push({});
-        for(d=1;d<=31;d++) totalLine.push({text:"",fillColor:"#ECECEC"});
+        for(d=1;d<=nday;d++) totalLine.push({text:"",fillColor:"#ECECEC"});
         totals.forEach(function(n){totalLine.push({text:fmtNum(n),bold:true,alignment:"center",fillColor:"#ECECEC",fontSize:6.4});});
         body.push(totalLine);
         var e=state.entities[state.entityKey]||{};
