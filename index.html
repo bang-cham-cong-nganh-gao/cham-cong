@@ -90,10 +90,10 @@
       table.cc td.msnv{ font-size:9.5px; white-space:nowrap; }
       /* canh giữa chữ trong MỌI ô hàng tiêu đề (kể cả Họ và tên / Chức danh / Bộ phận) */
       table.cc thead th.c-name, table.cc thead th.c-title, table.cc thead th.c-dept{ text-align:center; }
-      /* ngày lễ: tiêu đề đỏ trên nền nhạt, ô ngày ở tab chấm công hiện chữ "Lễ" đỏ in đậm */
-      table.cc thead th.hol{ background:#fdeeda; color:#c0392b; font-weight:800; }
-      table.cc thead .dow-row th.hol{ background:#f7e3c2; color:#c0392b; font-weight:700; }
-      table.cc td.hol-txt{ color:#c0392b; font-weight:700; }
+      /* Ngày lễ: tiêu đề đỏ đô, chữ trắng, ô công hồng nhạt. */
+      table.cc thead th.hol{ background:#A52A35; color:#fff; font-weight:800; }
+      table.cc thead .dow-row th.hol{ background:#A52A35; color:#fff; font-weight:700; }
+      table.cc tbody tr td.hol{ background:#FCE8E8; color:#A52A35; }
       .sign{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:18px; font-size:12.5px; width:100%; padding-left:4.42cm; padding-right:4.42cm; }
       .sign-col{ text-align:center; min-width:0; }
       .sign-date{ font-style:italic; color:#14231a; min-height:18px; margin-bottom:6px; }
@@ -144,35 +144,43 @@
         .noticebar{width:calc(100vw - 22px);bottom:max(8px,env(safe-area-inset-bottom))}
       }
       @media(max-width:370px){.actions .btn{font-size:11px}.actions svg{display:none}}
-      @media print{.mobile-scroll-hint{display:none!important}}
-      /* ---------- print ---------- */
-      @page{ size:A4 landscape; margin:0; }
-      @media print{
-        body{ background:#fff; }
-        .wrap{ max-width:none; padding:0; }
-        .no-print{ display:none !important; }
-        .sheet-scroll{ overflow:visible; box-shadow:none; border-radius:0; }
-        .sheet{ min-width:0; padding:7mm; }
-        table.cc{ font-size:8.5px; color:#000; table-layout:fixed; }
-        table.cc th, table.cc td{ padding:3px 1px; border:1px solid #000 !important; color:#000; line-height:1.25; }
-        table.cc td.day{ font-size:8px; min-width:0; }
-        table.cc th.c-name, table.cc td.c-name{ min-width:78px; }
-        table.cc th.c-title, table.cc td.c-title{ min-width:56px; font-size:8px; }
-        table.cc th.c-dept, table.cc td.c-dept{ min-width:54px; font-size:8px; }
-        table.cc td.sum{ min-width:0; }
-        .sheet h1{ font-size:14px; }
-        .sheet .ent-name{ font-size:12px; }
-        .sign{ font-size:9px; gap:12px; margin-top:10px; width:100%; padding-left:43mm; padding-right:43mm; }
-        .sign-date{ min-height:12px; margin-bottom:3px; }
-        .sign-space{ height:36px; }
-        .sign .hint{ font-size:8px; }
-        table.cc thead th{background:#e9f1e9 !important;color:#000 !important;}
-        table.cc thead .dow-row th{background:#f0f0f0 !important;color:#000 !important;}
-        table.cc thead th.hol{color:#b3261e !important;}
-        thead{display:table-header-group;}
-        tr{break-inside:avoid;page-break-inside:avoid;}
-        body[data-tab="cc"] #sectionOT, body[data-tab="ot"] #sectionCC{ display:none !important; }
+    </style>
+    <!-- Chỉ áp dụng khi in bằng trình duyệt (Ctrl+P); không ảnh hưởng Web, Excel, PNG. -->
+    <style id="print-only" media="print">
+      @page{ size:A4 landscape; margin:8mm; }
+      html, body{ background:#fff !important; color:#000 !important; color-scheme:light; }
+      body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .wrap{ max-width:none; width:100%; margin:0; padding:0; }
+      .no-print, .mobile-scroll-hint, .readybar, .noticebar{ display:none !important; }
+      .sheet-scroll{ overflow:visible !important; width:100%; box-shadow:none; border:0; border-radius:0; }
+      .sheet{ width:100%; min-width:0 !important; padding:0; color:#000; }
+      .sheet .ent-name{ font-size:11pt; color:#000; }
+      .sheet .ent-addr{ font-size:8pt; color:#000; }
+      .sheet h1{ font-size:12pt; margin:3mm 0 2mm; color:#000; }
+      table.cc{ font-size:6.5pt; color:#000; table-layout:auto; width:100%; }
+      table.cc th, table.cc td{
+        padding:1.5px .5px; border:.5pt solid #333 !important;
+        color:#000; line-height:1.15; overflow-wrap:anywhere;
       }
+      table.cc td.day, table.cc td.msnv{ font-size:6.5pt; min-width:0; }
+      table.cc th.c-name, table.cc td.c-name,
+      table.cc th.c-title, table.cc td.c-title,
+      table.cc th.c-dept, table.cc td.c-dept{ min-width:0; font-size:6.8pt; }
+      table.cc th.c-name{ width:11%; }
+      table.cc th.c-title, table.cc th.c-dept{ width:7%; }
+      table.cc td.sum{ min-width:0; }
+      table.cc thead th, table.cc thead .dow-row th{ background:#e9e9e9 !important; color:#000 !important; }
+      table.cc thead th.sun, table.cc thead .dow-row th.sun{ background:#d3d3d3 !important; }
+      table.cc tbody tr td.sun{ background:#f0f0f0 !important; }
+      table.cc thead th.hol, table.cc thead .dow-row th.hol{ background:#A52A35 !important; color:#fff !important; font-weight:800; }
+      table.cc tbody tr td.hol{ background:#FCE8E8 !important; color:#000 !important; }
+      .sign{ font-size:9pt; gap:12px; margin-top:10px; width:100%; padding:0 12%; break-inside:avoid; page-break-inside:avoid; }
+      .sign-date{ min-height:12px; margin-bottom:3px; }
+      .sign-space{ height:36px; }
+      .sign .hint{ font-size:8pt; }
+      thead{ display:table-header-group; }
+      tr{ break-inside:avoid; page-break-inside:avoid; }
+      body[data-tab="cc"] #sectionOT, body[data-tab="ot"] #sectionCC{ display:none !important; }
     </style>
   </head>
   <body data-tab="cc">
@@ -237,9 +245,9 @@
     "use strict";
     /* ================= CONFIG ================= */
     var SID = "1E_QMEp-p_9K8nINrdFuGMJ2_Hc1JaiiyYG4OL15OOE4";
-    var GID = { cc: 1681145073, ot: 200922096, data: 0, holiday: 1034399780 };
-    var SHEET = { cc: "Data chấm công", ot: "Data tăng ca", data: "Data", holiday: "Bảng chấm công" };
-    /* Ngày lễ KHÔNG hard-code: đọc live từ tab "Bảng chấm công" cột BB ("Ngày lễ", từ hàng 2, dạng dd/mm/yyyy)
+    var GID = { cc: 1681145073, ot: 200922096, data: 0 };
+    var SHEET = { cc: "Data chấm công", ot: "Data tăng ca", data: "Data" };
+    /* Ngày lễ KHÔNG hard-code: đọc live từ tab "Data" cột M ("Ngày lễ", từ hàng 2, dạng dd/mm/yyyy)
        mỗi lần tải dữ liệu — chị thêm/sửa ngày trên Sheet là app tự cập nhật. state.holidays: khóa "d/m/yyyy" hoặc "d/m/" (không năm). */
     var DOW = ["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
     var TITLE_RE = /nhân viên|chuyên viên|trưởng|phó giám|giám đốc|kế toán|thủ quỹ|lái xe|bảo vệ|kcs|admin|quản đốc|tài xế|vệ sinh|tổ trưởng|tổ phó/i;
@@ -250,7 +258,7 @@
       entities: {},        // key -> {display, full, addr, province}
       titleByMsnv: {},     // from tab Data col J
       ccRows: [], otRows: [],
-      holidays: {},        // "d/m/yyyy" | "d/m/" -> 1, đọc live từ tab "Bảng chấm công" cột BB
+      holidays: {},        // "d/m/yyyy" | "d/m/" -> 1, đọc live từ tab "Data" cột M
       ccMonths: [], otMonths: [],   // [{y, m}]
       entitySpell: {},     // key -> {spelling: count}
       loaded: false
@@ -282,7 +290,9 @@
       return HIDE_DEPT_ENTITIES.indexOf(lbl) >= 0;
     }
     function todayLine(){
-      var n = new Date(), p = function(x){ return String(x).padStart(2, "0"); };
+      // Ngay lap: ngay lam viec dau tien cua thang ke tiep, dung chung lich le cua bang cham cong.
+      var n = new Date(Number(state.year), Number(state.month), 1), p = function(x){ return String(x).padStart(2, "0"); };
+      while (isSundayOrHoliday(n.getFullYear(), n.getMonth() + 1, n.getDate())) n.setDate(n.getDate() + 1);
       var e = state.entities[state.entityKey] || {};
       var place = trim(e.province);
       return (place ? place + ", ngày " : "Ngày ") + p(n.getDate()) + " tháng " + p(n.getMonth() + 1) + " năm " + n.getFullYear();
@@ -443,13 +453,13 @@
         if (msnv && trim(v[9])) state.titleByMsnv[msnv] = trim(v[9]);
       });
     }
-    /* Tab "Bảng chấm công" (bảng mẫu), cột BB (index 53): hàng 1 là tiêu đề "Ngày lễ",
+    /* Tab "Data", cột M (index 12): hàng 1 là tiêu đề "Ngày lễ",
        từ hàng 2 là danh sách ngày lễ dạng dd/mm/yyyy; dạng dd/mm (không năm) hiểu là năm đang chọn. */
     function ingestHolidays(tbl){
       var set = {};
       tbl.rows.forEach(function(r){
         var c = (r && r.c) || [];
-        var s = trim(cellStr(c.length > 53 ? c[53] : c[0]));
+        var s = trim(c[12] && /^Date\(/.test(String(c[12].v)) ? c[12].v : cellStr(c[12]));
         if (!s) return;
         var dm = /Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/.exec(s), d, mo, y = null;
         if (dm){ y = +dm[1]; mo = +dm[2] + 1; d = +dm[3]; }
@@ -598,9 +608,7 @@
         h += "<tr><td>" + (i + 1) + '</td><td class="msnv">' + esc(trim(v[5])) + '</td><td class="c-name">' + esc(trim(v[6])) +
           '</td><td class="c-title">' + esc(titleOf(trim(v[5]), trim(v[cols.title]))) + "</td>" + (hideDept ? "" : '<td class="c-dept">' + esc(trim(v[cols.dept])) + "</td>");
         for (d = 1; d <= 31; d++){
-          var sun = isSundayOrHoliday(state.year, state.month, d);
-          if (isHoliday(state.year, state.month, d)) h += '<td class="day hol-txt' + (sun ? " sun" : "") + '">Lễ</td>';
-          else h += '<td class="day' + (sun ? " sun" : "") + '">' + esc(trim(v[11 + d])) + "</td>";
+          h += '<td class="day ' + dayHeadClass(state.year, state.month, d) + '">' + esc(trim(v[11 + d])) + "</td>";
         }
         CC_SUM.forEach(function(c, ci){
           var raw = trim(v[c.idx]);
@@ -678,7 +686,7 @@
         for (d = 1; d <= 31; d++){
           var sun = isSundayOrHoliday(state.year, state.month, d);
           var raw = trim(v[10 + d]);
-          h += '<td class="day' + (sun ? " sun" : "") + '">' + esc(raw === "" ? "" : raw) + "</td>";
+          h += '<td class="day' + (" " + dayHeadClass(state.year, state.month, d)) + '">' + esc(raw === "" ? "" : raw) + "</td>";
         }
         OT_SUM.forEach(function(c, ci){
           var raw2 = trim(v[c.idx]);
@@ -752,7 +760,7 @@
         var r = [i + 1, isCC ? trim(v[5]) : trim(v[4]), isCC ? trim(v[6]) : trim(v[5]),
                  isCC ? titleOf(trim(v[5]), trim(v[cols.title])) : titleOf(trim(v[4]), trim(v[8]))];
         if (!hideDept) r.push(isCC ? trim(v[cols.dept]) : trim(v[6]));
-        for (d = 1; d <= 31; d++) r.push(isCC ? (isHoliday(state.year, state.month, d) ? "Lễ" : trim(v[11 + d])) : trim(v[10 + d]));
+        for (d = 1; d <= 31; d++) r.push(isCC ? trim(v[11 + d]) : trim(v[10 + d]));
         SUM.forEach(function(c, ci){
           var raw = trim(v[c.idx]);
           var n = parseNum(raw);
@@ -864,8 +872,8 @@
       for (ci2 = 0; ci2 < NCOL; ci2++){
         var sunH = ci2 >= NFIX && ci2 < NFIX + 31 && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
         var holH = ci2 >= NFIX && ci2 < NFIX + 31 && isHoliday(state.year, state.month, ci2 - NFIX + 1);
-        setSt(HEAD_R, ci2, { font: FONT({ size: 9, bold: true, color: holH ? "C0392B" : undefined }), fill: FILL(sunH ? "FFFDE7" : "D9EAD3"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
-        setSt(DOW_R, ci2, { font: FONT({ size: 8, bold: !!holH, color: holH ? "C0392B" : undefined }), fill: FILL(sunH ? "FFFDE7" : "E2EFDA"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
+        setSt(HEAD_R, ci2, { font: FONT({ size: 9, bold: true, color: holH ? "FFFFFF" : undefined }), fill: FILL(holH ? "A52A35" : sunH ? "FFFDE7" : "D9EAD3"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
+        setSt(DOW_R, ci2, { font: FONT({ size: 8, bold: !!holH, color: holH ? "FFFFFF" : undefined }), fill: FILL(holH ? "A52A35" : sunH ? "FFFDE7" : "E2EFDA"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: borderAll });
       }
       for (var hc = 0; hc < NCOL; hc++){
         if (hc < NFIX || hc >= NFIX + 31){
@@ -879,9 +887,9 @@
           var sunB = ci2 >= NFIX && ci2 < NFIX + 31 && isSundayOrHoliday(state.year, state.month, ci2 - NFIX + 1);
           var fillB = sunB ? "FFFDE7" : (zebra ? "F7FAF7" : "FFFFFF");
           var isText = (ci2 >= 2 && ci2 < NFIX), isSum = ci2 >= NFIX + 31;
-          var holB = isCC && ci2 >= NFIX && ci2 < NFIX + 31 && isHoliday(state.year, state.month, ci2 - NFIX + 1);
+          var holB = ci2 >= NFIX && ci2 < NFIX + 31 && isHoliday(state.year, state.month, ci2 - NFIX + 1);
           var isDay = ci2 >= NFIX && ci2 < NFIX + 31;
-          setSt(rr, ci2, { font: FONT({ size: 9, bold: holB ? true : !!isSum, color: holB ? "C0392B" : undefined }), fill: FILL(fillB), alignment: { horizontal: isText ? "left" : "center", vertical: "middle", wrapText: isText }, border: borderAll });
+          setSt(rr, ci2, { font: FONT({ size: 9, bold: holB ? true : !!isSum, color: holB ? "A52A35" : undefined }), fill: FILL(holB ? "FCE8E8" : fillB), alignment: { horizontal: isText ? "left" : "center", vertical: "middle", wrapText: isText }, border: borderAll });
         }
       }
       for (ci2 = 0; ci2 < NCOL; ci2++){
@@ -963,6 +971,15 @@
             var files={}; names.forEach(function(name,i){files[name]=results[i];});
             pdfMake.addVirtualFileSystem(files);
             pdfMake.addFonts({TinosPrint:{normal:names[0],bold:names[1],italics:names[2],bolditalics:names[3]}});
+            // PDF only: use identical font for measuring text before centering each row.
+            try {
+              if (typeof FontFace !== "undefined" && document.fonts){
+                await Promise.all([0,1].map(async function(i){
+                  var face = new FontFace("AttendancePdfMeasure", "url(data:font/ttf;base64,"+results[i]+")", {weight:i===1?"700":"400"});
+                  document.fonts.add(await face.load());
+                }));
+              }
+            }catch(measureErr){ console.warn("PDF: dùng font đo dự phòng",measureErr); }
             return "TinosPrint";
           }catch(e){ console.warn("Không tải được bộ font từ nguồn " + (sourceIndex+1),e); }
         }
@@ -996,84 +1013,178 @@
         var SUM = isCC ? CC_SUM : OT_SUM;
         var ccCols = state.ccCols || { title: 10, dept: 7 };
         var nday = daysInMonth(state.year, state.month);
-        /* Tỷ lệ giống bảng xem trước: ưu tiên Họ tên, Chức danh, Bộ phận;
-           tối ưu bề rộng A4 với các ô ngày nhỏ và cột tổng kết rõ nét. */
-        var widths;
-        if (isCC){
-          widths = hideDept ? [18, 38, 107, 65] : [18, 38, 89, 53, 50];
-          for (var d=1;d<=31;d++) widths.push(hideDept ? 8.7 : 8.65);
-          SUM.forEach(function(){ widths.push(hideDept ? 30 : 26.5); });
-        } else {
-          widths = hideDept ? [19, 39, 119, 77] : [19, 39, 108, 65, 60];
-          for (var d=1;d<=31;d++) widths.push(hideDept ? 13.8 : 12.7);
-          SUM.forEach(function(){ widths.push(32); });
-        }
-        var nc = widths.length;
-        var headings = ["TT", "MSNV", "HỌ VÀ TÊN", "Chức danh"];
-        if (!hideDept) headings.push("Bộ phận");
-        for (d = 1; d <= 31; d++) headings.push(String(d).padStart(2,"0"));
-        SUM.forEach(function(s){ headings.push(s.label); });
-        var HEAD = headings.map(function(t, i){
-          var di = i - (hideDept ? 4 : 5) + 1;
-          var holiday = di >= 1 && di <= 31 && isHoliday(state.year,state.month,di);
-          var sunday = di >= 1 && di <= nday && isSundayOrHoliday(state.year,state.month,di);
-          return {text:t, rowSpan:(di < 1 || di > 31) ? 2 : 1, bold:true, alignment:"center", fontSize:i < (hideDept ? 4 : 5) ? 6.7 : 5.9,
-                  color:"#000000", fillColor:sunday ? "#F0F0F0" : "#E8E8E8",
-                  margin:[0,2,0,2]};
+        /* Chỉ dành cho PDF: tính chiều rộng khả dụng sau khi trừ lề,
+           padding và toàn bộ đường kẻ. Không sửa cấu hình Web/Excel/PNG. */
+        var pdfMargin = 8 * 72 / 25.4;
+        var pdfPageWidth = 841.89, pdfLine = 0.45, pdfPad = 0.5;
+        var weights = isCC
+          ? (hideDept ? [18, 40, 110, 74] : [18, 40, 93, 62, 62])
+          : (hideDept ? [20, 44, 125, 82] : [20, 44, 110, 68, 66]);
+        for (var d=1;d<=nday;d++) weights.push(isCC ? 10.5 : 13);
+        SUM.forEach(function(col){
+          // Phép năm, công tác, nghỉ bù: chỉ cần đủ cho nhãn 2 dòng và số.
+          weights.push(isCC ? ([43,46,47].indexOf(col.idx)>=0 ? 19 : 28) : 38);
         });
+        var nc = weights.length;
+        var available = pdfPageWidth - 2*pdfMargin - 2*pdfPad*nc - pdfLine*(nc+1) - 1;
+        var totalWeight = weights.reduce(function(a,b){return a+b;},0);
+        var widths = weights.map(function(w){return Math.floor(w*available/totalWeight*100)/100;});
+        /* Một hàng tiêu đề duy nhất để pdfMake tính đủ chiều cao của mọi nhãn.
+           Mỗi cột ngày vẫn có 2 tầng (ngày/thứ) với đường chia riêng.
+           Không dùng rowSpan ở tiêu đề PDF: nhãn dài có thể tràn xuống hàng nhân sự. */
         var fixedN = hideDept ? 4 : 5;
-        var dow = [];
-        for (var k = 0; k < fixedN; k++) dow.push({});
-        for (d = 1; d <= 31; d++){
-          var holiday = d <= nday && isHoliday(state.year,state.month,d);
-          var dowN = d <= nday ? new Date(state.year,state.month-1,d).getDay() : -1;
-          var txt = holiday ? "Lễ" : ["CN","T2","T3","T4","T5","T6","T7"][dowN] || "";
-          dow.push({text:txt,alignment:"center",fontSize:5.7, color:"#000000",
-                    fillColor:holiday||dowN===0 ? "#F0F0F0" : "#F8F8F8",margin:[0,2,0,2]});
+        var headerHeight = 34;
+        var headerLabels = {
+          "Phép năm":"Phép\nnăm",
+          "Hưởng Lương/Chế độ":"Hưởng\nLương/\nChế độ",
+          "Nghỉ chế độ BHXH":"Nghỉ\nchế độ\nBHXH",
+          "Công tác":"Công\ntác",
+          "Nghỉ bù":"Nghỉ\nbù",
+          "NGÀY CÔNG TÍNH CƠM":"NGÀY\nCÔNG\nTÍNH\nCƠM",
+          "NGÀY CÔNG TÍNH LƯƠNG":"NGÀY\nCÔNG\nTÍNH\nLƯƠNG",
+          "Tổng Tăng ca":"Tổng\nTăng ca"
+        };
+        function mergedHeader(label, fontSize){
+          var txt = headerLabels[label] || label;
+          var lines = txt.split("\n").length;
+          // Canh giữa theo vùng tiêu đề, chừa đủ chiều cao cho font Tinos/Roboto.
+          var lineBox = fontSize * 1.22;
+          var top = Math.max(0, (headerHeight - lines*lineBox)/2);
+          return {text:txt,bold:true,alignment:"center",fontSize:fontSize,lineHeight:1,
+                  fillColor:"#E8E8E8",margin:[0,top,0,top]};
         }
-        SUM.forEach(function(){ dow.push({}); });
-        var body = [HEAD,dow];
+        var HEAD = ["TT","MSNV","HỌ VÀ TÊN","Chức danh"].map(function(t){return mergedHeader(t,6.8);});
+        if (!hideDept) HEAD.push(mergedHeader("Bộ phận",6.8));
+        for (d = 1; d <= nday; d++){
+          var holiday = isHoliday(state.year,state.month,d);
+          var dowN = new Date(state.year,state.month-1,d).getDay();
+          var weekday = holiday ? "Lễ" : ["CN","T2","T3","T4","T5","T6","T7"][dowN];
+          var bg = holiday ? "#A52A35" : dowN===0 ? "#D3D3D3" : "#E8E8E8";
+          var ink = holiday ? "#FFFFFF" : "#000000";
+          var dayFont = 6, half = headerHeight/2, textBox = dayFont*1.22;
+          var pad = (half-textBox)/2;
+          HEAD.push({
+            stack:[
+              {text:String(d).padStart(2,"0"),fontSize:dayFont,bold:true,alignment:"center",color:ink,margin:[0,pad,0,pad]},
+              {canvas:[{type:"line",x1:0,y1:0,x2:widths[fixedN+d-1],y2:0,lineWidth:pdfLine,lineColor:holiday?"#FFFFFF":"#555555"}]},
+              {text:weekday,fontSize:dayFont,bold:holiday,alignment:"center",color:ink,margin:[0,pad,0,pad]}
+            ],fillColor:bg
+          });
+        }
+        SUM.forEach(function(col){HEAD.push(mergedHeader(col.label,6.3));});
+        var body = [HEAD];
         var totals = SUM.map(function(){return 0;});
+        // pdfMake không có căn dọc cho từng ô. Đo và xuống dòng chữ trước,
+        // sau đó bù khoảng trống trên/dưới theo ô cao nhất của MỖI dòng.
+        var measure = null;
+        try { measure = document.createElement("canvas").getContext("2d"); } catch(e){}
+        var measureFamily = selectedPdfFont==="TinosPrint"
+          ? '"AttendancePdfMeasure", "Times New Roman", serif'
+          : '"Roboto", Arial, sans-serif';
+        function measureFont(size,bold){
+          if (measure) measure.font = (bold?"700 ":"400 ")+size+"px "+measureFamily;
+        }
+        function textWidth(txt,size,bold){
+          if (!measure) return Array.from(txt).length*size*0.65;
+          measureFont(size,bold);
+          return measure.measureText(txt).width;
+        }
+        function lineBox(size,bold){
+          if (measure){
+            measureFont(size,bold);
+            var m=measure.measureText("Ágj");
+            var h=m.fontBoundingBoxAscent+m.fontBoundingBoxDescent;
+            if (Number.isFinite(h) && h>0) return h;
+          }
+          return size*1.18;
+        }
+        function wrapPdfText(value,size,bold,maxWidth){
+          var result=[];
+          String(value).normalize("NFC").split(/\r?\n/).forEach(function(paragraph){
+            var rest=paragraph;
+            if (!rest){result.push("");return;}
+            while(rest.length){
+              if(textWidth(rest,size,bold)<=maxWidth){result.push(rest);break;}
+              var chars=Array.from(rest), part="", lastSpace=-1, count=0;
+              for(var i=0;i<chars.length;i++){
+                var next=part+chars[i];
+                if(i>0 && textWidth(next,size,bold)>maxWidth) break;
+                part=next;count=i+1;
+                if(/\s/.test(chars[i])) lastSpace=i;
+              }
+              if(lastSpace>0 && count<chars.length) count=lastSpace+1;
+              result.push(chars.slice(0,count).join("").trimEnd());
+              rest=chars.slice(count).join("").trimStart();
+            }
+          });
+          return result.length?result:[""];
+        }
+        function centerRow(cells){
+          var specs=cells.map(function(cell,i){
+            var left=cell.alignment==="left"?1:0, right=left;
+            var maxWidth=Math.max(2,(widths[i]-left-right)*0.94);
+            var lines=wrapPdfText(cell.text,cell.fontSize,!!cell.bold,maxWidth);
+            var h=lines.length*lineBox(cell.fontSize,!!cell.bold);
+            return {cell:cell,lines:lines,h:h,left:left,right:right};
+          });
+          var maxH=Math.max(10,Math.max.apply(null,specs.map(function(x){return x.h;})));
+          return specs.map(function(x){
+            var pad=1+Math.max(0,(maxH-x.h)/2);
+            // Mỗi dòng là một text node độc lập. Không dùng noWrap:true
+            // cho chuỗi nhiều dòng: pdfMake có thể bỏ ngắt dòng và tràn ô.
+            // Giữ cho trình dàn PDF được phép ngắt thêm nếu font thực tế rộng hơn.
+            delete x.cell.text;
+            x.cell.stack=x.lines.map(function(line){
+              return {text:line || "\u00a0",fontSize:x.cell.fontSize,
+                      bold:!!x.cell.bold,color:x.cell.color || "#000000",
+                      alignment:x.cell.alignment,lineHeight:1,noWrap:false};
+            });
+            x.cell.lineHeight=1;
+            x.cell.noWrap=false;
+            x.cell.margin=[x.left,pad,x.right,pad];
+            return x.cell;
+          });
+        }
         rows.forEach(function(v,ix){
           var id = trim(isCC?v[5]:v[4]);
           var values = [String(ix+1),id,trim(isCC?v[6]:v[5]),
                         titleOf(id,trim(isCC?v[ccCols.title]:v[8]))];
           if (!hideDept) values.push(trim(isCC?v[ccCols.dept]:v[6]));
-          var out = values.map(function(t,i){return {text:t,fontSize:i===2?7.1:6.6,
-            alignment:i>=2?"left":"center",margin:[0,2,0,2]};});
-          for (var dt=1;dt<=31;dt++){
-            var isH = dt<=nday && isHoliday(state.year,state.month,dt);
-            var sun = dt<=nday && isSundayOrHoliday(state.year,state.month,dt);
-            out.push({text:isCC && isH ? "Lễ" : (dt<=nday ? trim(v[isCC?11+dt:10+dt]):""),
+          var out = values.map(function(t,i){return {text:t,fontSize:i>=2?7:6.7,
+            alignment:i>=2?"left":"center"};});
+          for (var dt=1;dt<=nday;dt++){
+            var isH = isHoliday(state.year,state.month,dt);
+            var sun = isSundayOrHoliday(state.year,state.month,dt);
+            out.push({text:trim(v[isCC?11+dt:10+dt]),
               alignment:"center",fontSize:6.5,color:"#000000",
-              fillColor:sun?"#F4F4F4":"#FFFFFF",margin:[0,2,0,2]});
+              fillColor:isH?"#FCE8E8":sun?"#F0F0F0":"#FFFFFF"});
           }
           SUM.forEach(function(col,si){
             var raw=trim(v[col.idx]); totals[si] += parseNum(raw)||0;
-            out.push({text:raw || "-",alignment:"center",bold:true,fontSize:6.3,margin:[0,2,0,2]});
+            out.push({text:raw || "-",alignment:"center",bold:true,fontSize:6.3});
           });
-          body.push(out);
+          body.push(centerRow(out));
         });
         var totalLine=[{text:"TỔNG CỘNG",colSpan:fixedN,bold:true,alignment:"center",fillColor:"#ECECEC",margin:[0,3,0,3]}];
         for(var f=1;f<fixedN;f++) totalLine.push({});
-        for(d=1;d<=31;d++) totalLine.push({text:"",fillColor:"#ECECEC"});
+        for(d=1;d<=nday;d++) totalLine.push({text:"",fillColor:"#ECECEC"});
         totals.forEach(function(n){totalLine.push({text:fmtNum(n),bold:true,alignment:"center",fillColor:"#ECECEC",fontSize:6.4});});
         body.push(totalLine);
         var e=state.entities[state.entityKey]||{};
         var entity=entityFullName(state.entityKey)||entityLabel(state.entityKey);
         var heading=(isCC?"BẢNG CHẤM CÔNG":"BẢNG CHẤM CÔNG TĂNG CA") + " THÁNG " + state.month + " NĂM " + state.year;
         var doc={
-          pageSize:"A4",pageOrientation:"landscape",pageMargins:[13,15,13,15],
+          pageSize:"A4",pageOrientation:"landscape",pageMargins:[pdfMargin,pdfMargin,pdfMargin,pdfMargin],
           defaultStyle:{font:selectedPdfFont,fontSize:7,color:"#000000"},
           content:[
-            {text:entity.toUpperCase(),bold:true,fontSize:12,margin:[0,0,0,2]},
-            {text:trim(e.addr),fontSize:9,margin:[0,0,0,7]},
-            {text:heading,bold:true,alignment:"center",fontSize:12.5,margin:[0,2,0,10]},
-            {table:{headerRows:2,dontBreakRows:true,widths:widths,body:body},
-             layout:{hLineWidth:function(){return 0.65;},vLineWidth:function(){return 0.65;},
+            {text:entity.toUpperCase(),bold:true,fontSize:11.5,margin:[0,0,0,2]},
+            {text:trim(e.addr),fontSize:8.5,margin:[0,0,0,5]},
+            {text:heading,bold:true,alignment:"center",fontSize:12.5,margin:[0,2,0,6]},
+            {table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:true,widths:widths,heights:function(row){return row===0?headerHeight:0;},body:body},
+             layout:{hLineWidth:function(){return pdfLine;},vLineWidth:function(){return pdfLine;},
                hLineColor:function(){return "#000000";},vLineColor:function(){return "#000000";},
-               paddingLeft:function(){return 0.45;},paddingRight:function(){return 0.45;},
-               paddingTop:function(){return 1.8;},paddingBottom:function(){return 1.8;}}},
+               paddingLeft:function(){return pdfPad;},paddingRight:function(){return pdfPad;},
+               paddingTop:function(){return 1.2;},paddingBottom:function(){return 1.2;}}},
             {columns:[
               {width:"50%",stack:[{text:"PHÊ DUYỆT",bold:true,alignment:"center",margin:[0,5,0,2]},
                {text:"(Ký, ghi rõ họ tên)",italics:true,alignment:"center"}]},
@@ -1175,7 +1286,7 @@
     }
     function loadMeta(preserveSelection){
       var chosenMonth = state.month, chosenYear = state.year;
-      var p1 = loadTable("data").then(ingestDataTab);
+      var p1 = loadTable("data").then(function(tbl){ ingestDataTab(tbl); ingestHolidays(tbl); });
       var p2 = loadTable("cc", "select A, B").then(function(tbl){
         var seen = {};
         tbl.rows.forEach(function(r){
@@ -1192,8 +1303,7 @@
         });
         state.otMonths = Object.values(seen);
       });
-      var p4 = loadTable("holiday").then(ingestHolidays).catch(function(){ /* không đọc được danh sách ngày lễ thì tháng đó không đánh dấu lễ */ });
-      return Promise.all([p1, p2, p3, p4]).then(function(){
+      return Promise.all([p1, p2, p3]).then(function(){
         /* tháng mặc định: tháng chấm công mới nhất */
         var latest = latestOf(state.ccMonths);
         if (latest && !preserveSelection){ state.month = latest.m; state.year = latest.y; }
